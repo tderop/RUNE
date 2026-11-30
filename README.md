@@ -9,10 +9,8 @@
 
 **RUNE** is an **unofficial**, free and source-available native GUI save editor for The Legend of Zelda: Breath of the Wild on Nintendo Switch. 
 
-> RUNE is currently in early access, meaning you are highly likely to encounter bugs. Please open issues when you find them.
-
-> [!CAUTION]
-> Since RUNE is early access, you use it at your own risk. Please make backups before editing valuable saves. [JKSV](https://github.com/J-D-K/JKSV) is an incredible native save manager for Atmosphére.
+> [!IMPORTANT]
+> RUNE is new, meaning you are likely to encounter bugs; please open issues if you find any. You use RUNE at your own risk - please make backups before editing valuable saves. [JKSV](https://github.com/J-D-K/JKSV) is an incredible native save manager for Atmosphére.
 
 <div align=center>
 

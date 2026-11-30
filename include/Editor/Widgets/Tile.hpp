@@ -101,8 +101,15 @@ namespace Rune {
 
                 /**
                  * @brief Update the thumbnail image
+                 * @note Make sure to call updateBuffStar() after this, as it deletes it to reorganise display order! 
                  */
                 void updateThumbnail();
+
+                /**
+                 * @brief Create a buff star
+                 * @note automatically cleans up old buff star
+                 */
+                void makeBuffStar();
 
                 /**
                  * @brief Add the buff star to the tile if there is a modifier

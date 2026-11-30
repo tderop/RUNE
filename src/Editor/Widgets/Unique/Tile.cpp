@@ -100,31 +100,37 @@ namespace Rune {
             }
         }
 
-        void Tile::updateBuffStar(){
-            // Create a new buff star if one does not exist
-            if (this->buffStar == nullptr){
-                this->buffStar = new Aether::Image(
-                    this->tileBtn->x()+8, this->tileBtn->y()+8,
-                    ASSET_PATHS.at("star_alt"), 
-                    Aether::Render::Wait);
-                this->buffStar->setScaleDimensions(
-                    BUFF_STAR_SIZE, BUFF_STAR_SIZE);
-                this->buffStar->renderAsync();
-                this->tileBtn->addElement(this->buffStar);
-            }
-
-            if (this->inventoryItem.modifier != Modifier::None){
-                this->buffStar->setHidden(false);
-                if (IsModifierEnhanced(this->inventoryItem.modifier)){
-                    buffStar->setColour(ENHANCED_COLOUR);
-                }
-                else {
-                    buffStar->setColour(Aether::Colour{255, 255,255,255});
-                }
-            }
-            else {
+        void Tile::makeBuffStar(){
+            // Clean up old buff star
+            if (this->buffStar != nullptr){
                 delete this->buffStar;
                 this->buffStar = nullptr;
+            }
+
+            // Create new buff star
+            this->buffStar = new Aether::Image(
+                this->tileBtn->x()+8, this->tileBtn->y()+8,
+                ASSET_PATHS.at("star_alt"), 
+                Aether::Render::Wait);
+            this->buffStar->setScaleDimensions(
+                BUFF_STAR_SIZE, BUFF_STAR_SIZE);
+            this->buffStar->renderAsync();
+            this->tileBtn->addElement(this->buffStar);
+        }
+
+        void Tile::updateBuffStar(){
+            // If there is no modifier, don't bother creating a new buff star
+            if (this->inventoryItem.modifier == Modifier::None){ return; }
+
+            // Create a new buff star
+            makeBuffStar();
+
+            // If enhanced, yellow; else white
+            if (IsModifierEnhanced(this->inventoryItem.modifier)){
+                buffStar->setColour(ENHANCED_COLOUR);
+            }
+            else {
+                buffStar->setColour(Aether::Colour{255, 255,255,255});
             }
         }
 
