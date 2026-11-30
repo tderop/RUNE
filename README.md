@@ -42,9 +42,6 @@ Please refer to <a href="GUIDE.md#installation">the User Guide</a> for informati
 ### Food is Not Fully Supported
 Currently, RUNE does not support modifying the properties of meals such as health recovery or buff type/duration. This feature is planned for a later release. Elixirs default to the ice cream icon (as this is the base icon for Elixirs in the game files.)
 
-### Quick Shot Modifier is Confusing for Users
-Currently if you select the quick shot modifier from the modifier dropdown menu, it'll just show a modifier value editor with a seemingly random number. Usually it'll be ~1,200-1,300 for game-generated quick shot bows. From my own testing this seems to be a speed multiplier (e.g. 1,200 = 1.2x, or +20%, speed), and is limited at high values (around 4,000+) by the speed of the initial windup animation.
-
 ### Array Values Cannot be Edited Through Dev Editor
 Array values (such as PorchItem, PorchItem_Value1, AlbumSaveDistrictName...) cannot be modified through the dev editor, as widgets for array-type values do not exist yet. These may be added in the future.
 
@@ -123,7 +120,7 @@ The following BotW version(s)
 
 and the following platform(s)
 - Nintendo Switch
-- Ryujinx Emulator
+- Ryujinx Emulator (v1.3.3, v1.4.0, plus custom builds...)
 
 > [!NOTE]
 > As Ryujinx cannot launch games with title takeover mode, RUNE on Ryujinx cannot extract icons from your Breath of the Wild installation.
