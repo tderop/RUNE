@@ -4,13 +4,19 @@
 #include <Editor/EditorMenu.hpp>
 #include <Editor/MenuBuilder.hpp>
 #include <Utils/Logger.hpp>
+#include <Utils/Timer.hpp>
 
 const std::string PADDING_KEY = "<PAD>";
 
 EditorWidget* Rune::MenuBuilder::AddWidgetFromSaveKey(EditorMenu* menu, const std::string& saveKey, bool renderAsync, std::vector<std::any> meta, Aether::Element* parentOverride){
     // Get the save entry
+
+    Timer::start();
     Rune::Save::Entry* saveEntry = Rune::Save
     ::GetEntryFromDataName(*(menu->saveFile()), saveKey);
+    Timer::end();
+
+    Logger::Importantf("Time taken to get save entry from dataname: %.4fs", Timer::get()/1000000000);
 
     if (saveEntry == nullptr){
         // Failed to get save entry!

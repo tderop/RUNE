@@ -106,9 +106,6 @@ namespace Rune{
             if (*this->_initSuccess){
                 // transition to menu screen
                 this->showScreen("Menu");
-
-                // Enable exiting
-                this->setExitEnabled(true);
             } else { // failed to launch, notify user
                 Aether::MessageBox* messageBox = new Aether::MessageBox(
                     "RUNE failed to launch.\n\nPlease make sure you have save data for The Legend of Zelda: "
@@ -124,6 +121,9 @@ namespace Rune{
 
                 this->_window->addOverlay(messageBox);
             }
+
+            // Enable exiting
+            this->setExitEnabled(true);
         });
 
         this->showScreen("Splash");
