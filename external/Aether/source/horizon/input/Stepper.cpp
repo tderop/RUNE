@@ -21,7 +21,7 @@
 
 namespace Aether {
     void Stepper::valueUpdated(){
-        this->valueBtn->setString(std::to_string(this->value_));
+        this->valueBtn->setString(std::to_string(static_cast<int>(this->value_ * this->factor_)) + this->suffix_);
         if (this->onValueChangeFunc_){
             this->onValueChangeFunc_();
         }
@@ -172,6 +172,18 @@ namespace Aether {
     void Stepper::onPress(std::function<void()> f){
         this->onPressFunc_ = f;
         this->valueBtn->onPress(this->onPressFunc_);
+    }
+
+    void Stepper::setSuffix(const std::string& s){
+        this->suffix_ = s;
+    }
+
+    float Stepper::factor(){
+        return this->factor_;
+    }
+
+    void Stepper::setFactor(const float f){
+        this->factor_ = f;
     }
 
     int Stepper::value(){

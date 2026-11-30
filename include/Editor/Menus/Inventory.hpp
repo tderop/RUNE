@@ -165,6 +165,10 @@ namespace Rune{
             return "unknown";
         }
 
+        extern const std::map<Modifier, std::string> kModifierSuffixes;
+        extern const std::map<Modifier, float> kModifierFactors;
+        extern const std::map<Modifier, int> kModifierSteps;
+
         // All of the items in Link's pouch are merged into one massive array of max length 420. This is going to be a little annoying.
         inline const std::string kInventoryKey       = "PorchItem";
         inline const std::string kInventoryValueKey  = "PorchItem_Value1";
@@ -409,6 +413,9 @@ namespace Rune{
         std::string GetValueSpKeyFromCategory(Category category);
         std::string GetFlagSpKeyFromCategory(Category category);
         int GetMaxSlotsFromCategory(Category category);
+        std::string GetModifierSuffix(Modifier modifier);
+        float GetModifierFactor(Modifier modifier);
+        int GetModifierStep(Modifier modifier);
 
     } // namespace Inventory
 } // namespace Rune

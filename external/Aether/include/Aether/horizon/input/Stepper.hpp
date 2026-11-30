@@ -41,7 +41,12 @@ namespace Aether {
             std::function<void()> onValueChangeFunc_;
             /** @brief The function to run when the stepper is pressed */
             std::function<void()> onPressFunc_;
-        
+
+            /** @brief The suffix to the value shown in the stepper */
+            std::string suffix_;
+            /** @brief The value multiplier (visual separated from ) */
+            float factor_=1;
+
             /**
              * @brief Run updates such as changing the value string and running the value change function
              */
@@ -115,6 +120,24 @@ namespace Aether {
            void setStep(int step);
 
            /**
+            * @brief Set the prefix to be appended to the value shown in the value box
+            * @param s The suffix string
+            */
+           void setSuffix(const std::string& s);
+
+           /**
+            * @brief Get the factor
+            * @return The factor (multiplier) of the value shown to the user
+            */
+           float factor();
+
+           /**
+            * @brief Set the factor (multiplier) of the value shown to the user
+            * @param f The factor
+            */
+           void setFactor(const float f);
+
+           /**
             * @brief Set the function to run when the value of the stepper is changed
             * @param f The function to run
             */
@@ -124,7 +147,7 @@ namespace Aether {
             * @brief Set the function to run when the stepper is pressed
             * @param f The function to run
             */
-           void onPress(std::function<void()> f);
+           void onPress(std::function<void()> f) override;
 
            /**
             * @brief Get the current value of the stepper

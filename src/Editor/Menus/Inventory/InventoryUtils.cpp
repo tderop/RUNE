@@ -467,12 +467,48 @@ namespace Rune {
             return it->second;
         }
 
-    int GetMaxSlotsFromCategory(Category category){
+        int GetMaxSlotsFromCategory(Category category){
             auto it = kMaxSlots.find(category);
             if (it == kMaxSlots.end()){
                 return -1;
             }
 
+            return it->second;
+        }
+
+        std::string GetModifierSuffix(Modifier modifier){
+            modifier = UnenhanceModifier(modifier);
+            auto it = kModifierSuffixes.find(modifier);
+            if (it == kModifierSuffixes.end()){
+                Logger::Importantf("No suffix found for modifier %u", static_cast<uint32_t>(modifier));
+                return "";
+            }
+
+            Logger::Importantf("Suffix found for modifier %u: %s", static_cast<uint32_t>(modifier), it->second.c_str());
+            return it->second;
+        }
+
+        float GetModifierFactor(Modifier modifier){
+            modifier = UnenhanceModifier(modifier);
+            auto it = kModifierFactors.find(modifier);
+            if (it == kModifierFactors.end()){
+                Logger::Importantf("No factor found for modifier %u", static_cast<uint32_t>(modifier));
+                return 1.0f;
+            }
+
+            Logger::Importantf("Factor found for modifier %u: %.2f", static_cast<uint32_t>(modifier), it->second);
+            return it->second;
+        }
+
+        int GetModifierStep(Modifier modifier){
+            modifier = UnenhanceModifier(modifier);
+            auto it = kModifierSteps.find(modifier);
+            if (it == kModifierSteps.end()){
+                Logger::Importantf("No step found for modifier %u", static_cast<uint32_t>(modifier));
+                return 1;
+            }
+
+            Logger::Importantf("Step found for modifier %u: %d", static_cast<uint32_t>(modifier), it->second);
             return it->second;
         }
     } // namespace Inventory

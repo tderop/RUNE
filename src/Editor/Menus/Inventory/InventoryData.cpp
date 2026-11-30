@@ -70,6 +70,18 @@ const std::map<Rune::Inventory::Category, std::vector<Rune::Inventory::Modifier>
     }
 };
 
+const std::map<Rune::Inventory::Modifier, std::string> Rune::Inventory::kModifierSuffixes = {
+    {Rune::Inventory::Modifier::QuickShot, "% Speed"}
+};
+
+const std::map<Rune::Inventory::Modifier, float> Rune::Inventory::kModifierFactors = {
+    {Rune::Inventory::Modifier::QuickShot, .1f}
+};
+
+const std::map<Rune::Inventory::Modifier, int> Rune::Inventory::kModifierSteps = {
+    {Rune::Inventory::Modifier::QuickShot, 10}
+};
+
 const std::map<Rune::Inventory::Category, size_t> Rune::Inventory::kMaxSlots = {
     {Rune::Inventory::Category::Weapons, 20},
     {Rune::Inventory::Category::Bows, 14},

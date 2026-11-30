@@ -10,13 +10,8 @@ const std::string PADDING_KEY = "<PAD>";
 
 EditorWidget* Rune::MenuBuilder::AddWidgetFromSaveKey(EditorMenu* menu, const std::string& saveKey, bool renderAsync, std::vector<std::any> meta, Aether::Element* parentOverride){
     // Get the save entry
-
-    Timer::start();
     Rune::Save::Entry* saveEntry = Rune::Save
     ::GetEntryFromDataName(*(menu->saveFile()), saveKey);
-    Timer::end();
-
-    Logger::Importantf("Time taken to get save entry from dataname: %.4fs", Timer::get()/1000000000);
 
     if (saveEntry == nullptr){
         // Failed to get save entry!
@@ -24,7 +19,10 @@ EditorWidget* Rune::MenuBuilder::AddWidgetFromSaveKey(EditorMenu* menu, const st
     }
 
     // Create the editor widget
+    // Timer::start();
     EditorWidget* widget = new EditorWidget(saveEntry, menu, renderAsync, meta);
+    // Timer::end();
+    // Logger::Importantf("Time taken to generate widget: %.4fs", Timer::get()/1000000000);
 
     widget->setPopupList(menu->popupList());
     widget->setWidgetOverlay(menu->widgetOverlay());

@@ -123,7 +123,8 @@ namespace Rune {
                 }
             }
             else {
-                this->buffStar->setHidden(true);
+                delete this->buffStar;
+                this->buffStar = nullptr;
             }
         }
 
@@ -572,7 +573,6 @@ namespace Rune {
                     this->ovlSecondaryValueStepper = new Aether::Stepper(cursorX,
                         cursorY, "Modifier Val.");
                     ovlSecondaryValueStepper->setMax(__UINT16_MAX__);
-                    ovlSecondaryValueStepper->setValue(inventoryItem.valueSp);
                     ovlSecondaryValueStepper->onValueChange([this](){
                         Audio::playSound("cursor");
 
@@ -582,6 +582,7 @@ namespace Rune {
                     ovlSecondaryValueStepper->onCursorMove([](){
                         Audio::playSound("cursor");
                     });
+
                     visiblePropertyEditors.push_back(ovlSecondaryValueStepper);
                     this->ovl->addTempElement(ovlSecondaryValueStepper);
                     this->ovl->addTempElement(ovlSecondaryFlagDropdown);
@@ -601,6 +602,14 @@ namespace Rune {
                             // Update my copy on change
                             this->inventoryItem.flagSp = static_cast<int32_t>(currentModifier);
                             this->inventoryItem.modifier = currentModifier;
+
+                            // Set suffix & factor values
+                            ovlSecondaryValueStepper->setSuffix(
+                                GetModifierSuffix(inventoryItem.modifier));
+                            ovlSecondaryValueStepper->setFactor(
+                                GetModifierFactor(inventoryItem.modifier));
+                            ovlSecondaryValueStepper->setStep(
+                                GetModifierStep(inventoryItem.modifier));
                         }
                         
                         // Hide the value stepper, and reset it to 1
@@ -610,27 +619,27 @@ namespace Rune {
 
                     ovlSecondaryFlagDropdown->setValue(
                         ModifierName(static_cast<Modifier>(inventoryItem.flagSp)));
+                    ovlSecondaryValueStepper->setValue(
+                        inventoryItem.valueSp); // Update value stepper AFTER so that the value of ovlSecondaryFlagDropdown 
+                        // can be used to inform prefix/factor/step information
 
                     // Show keyboard for manual input on press
                     ovlSecondaryValueStepper->onPress([this](){
                         float out;
-                        std::string prompt = "Enter a number... ("
-                            +std::to_string(this->ovlSecondaryValueStepper->min())
-                            +" → "+std::to_string(
-                                this->ovlSecondaryValueStepper->max())+")";
+                        int max = static_cast<int>(ovlSecondaryValueStepper->max() * ovlSecondaryValueStepper->factor());
+                        int min = static_cast<int>(ovlSecondaryValueStepper->min() * ovlSecondaryValueStepper->factor());
+                        std::string prompt = "Enter a number... (" + std::to_string(min) +" → "+std::to_string(max)+")";
                         
                         // I just felt like doing this to break the pattern
                         // oh also the reason everything is so narrow is cuz I have
                         // this file and the old tile.cpp open at the same time to
                         // copy logic
-                        if (R_SUCCEEDED(Keyboard::getNumberInput(&out, prompt, 
-                            this->ovlSecondaryValueStepper->min(), 
-                            this->ovlSecondaryValueStepper->max(),
+                        if (R_SUCCEEDED(Keyboard::getNumberInput(&out, prompt, min, max,
                             false,
                             (this->ovlSecondaryValueStepper->min() < 0)))){
 
                                 this->ovlSecondaryValueStepper->setValue(
-                                    static_cast<int>(out));
+                                    static_cast<int>(out / ovlSecondaryValueStepper->factor()));
                             }
                     });
 
