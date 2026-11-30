@@ -33,7 +33,6 @@ const useconds_t TWEEN_UPDATE_TIME = 16000; // microseconds
  * @brief A simple application manager designed to properly manage screens and their lifetimes and memory.
  */
 namespace Rune{
-    
     Application::Application(bool* initSuccess, bool fadeScreens){
         this->_initSuccess = initSuccess;
         this->_fadeScreens = fadeScreens;
@@ -107,6 +106,9 @@ namespace Rune{
             if (*this->_initSuccess){
                 // transition to menu screen
                 this->showScreen("Menu");
+
+                // Enable exiting
+                this->setExitEnabled(true);
             } else { // failed to launch, notify user
                 Aether::MessageBox* messageBox = new Aether::MessageBox(
                     "RUNE failed to launch.\n\nPlease make sure you have save data for The Legend of Zelda: "
@@ -281,4 +283,11 @@ namespace Rune{
         this->_window->loop();
     }
 
+    bool Application::exitEnabled(){
+        return this->_exitEnabled;
+    }
+
+    void Application::setExitEnabled(bool l){
+        this->_exitEnabled = l;
+    }
 }

@@ -5,6 +5,7 @@
 
 #include <Json/Json.hpp>
 #include <Utils/Logger.hpp>
+#include <Utils/Timer.hpp>
 #include <Config.hpp>
 
 #include <filesystem>
@@ -187,7 +188,10 @@ namespace Rune {
             Inventory::Category menuCategory = GetCategoryFromMenuName(menu->menuName());
 
             // Clear all current widgets
+            Timer::start();
             menu->clearAllWidgets();
+            Timer::end();
+            Logger::Importantf("Time taken: %.4fs", Timer::get()/std::pow(10.0, 9.0));
 
             // The menu body, used for positioning tiles
             Aether::Container* menuBody = menu->body();
@@ -208,6 +212,7 @@ namespace Rune {
             // The button to set cursor focus to once the menu has been generated
             Aether::BorderButton* focusBtn = nullptr;
 
+            Timer::start();
             for (size_t i = cursorStart; i < cursorEnd; ++i){
                 // Get the inventory item
                 auto inventoryItem = inventoryItems->at(i);
@@ -269,6 +274,8 @@ namespace Rune {
                     menu->body()
                 );
             }
+            Timer::end();
+            Logger::Importantf("Time taken to generate all widgets: %.4fs", Timer::get()/std::pow(10.0, 9.0));
 
             // Highlight the right menu dot
             for (size_t i = 0; i < ellipses.size(); ++i){

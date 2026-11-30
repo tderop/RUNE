@@ -10,6 +10,7 @@
 #include <Config.hpp>
 #include <Utils/Utils.hpp>
 #include <Utils/Logger.hpp>
+#include <Utils/Timer.hpp>
 #include <Input/Input.hpp>
 #include <Save/Save.hpp>
 
@@ -693,6 +694,7 @@ void EditorScreen::showMenu(int menuIdx){
     this->cleanMenu();
 
     // Build the new menu
+    Timer::start();
     EditorMenu* menu = new EditorMenu(menuName, this->app->window(), this);
 
     // Set the save file
@@ -715,6 +717,10 @@ void EditorScreen::showMenu(int menuIdx){
 
     // Build the menu
     menu->build(builderName);
+
+    Timer::end();
+    Logger::Importantf("Time taken to generate entire menu: %.4fs", Timer::get()/std::pow(10.0, 9.0));
+
     this->editorScroll->setSelectable((builderName!="Inventory"));
     
     // Set current menu

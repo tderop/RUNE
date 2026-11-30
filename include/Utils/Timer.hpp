@@ -17,5 +17,9 @@ class Timer {
         static void start();
         static void end();
 
+        /**
+         * @brief Gets the time recorded by the timer in nanoseconds
+         * @brief Time elapsed in nanoseconds
+         */
         static uint64_t get();
 };

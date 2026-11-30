@@ -14,7 +14,7 @@
 #include <Config.hpp>
 
 // External libs
-#include <Aether/Aether.hpp> // The main UI library used by RUNE, initially developed by @tallbl0nde, but slightly modified by myself
+#include <Aether/Aether.hpp> // The main UI library used by RUNE, initially developed by @tallbl0nde, but modified by myself
 
 // C++ libs
 #include <filesystem> // Moved an fopen call to std::filesystem::exists to be less evil
@@ -51,9 +51,10 @@ InputSystem& inputService = InputSystem::getService();
 void exitApplet(InputSystem& inputService, InputState state){
     // If the exit button has just been pressed down, queue exit
     if (state == InputState::Begin){
-        // If there is a valid app, and the current active screen is the main menu, queue exit
+        // If there is a valid app, and the current active screen is the main menu, AND exit is enabled, queue exit
         if (app != nullptr && app->window() != nullptr 
-            && (app->currentScreenName() == "Menu" || app->currentScreenName() == "Splash")){
+            && (app->currentScreenName() == "Menu" || app->currentScreenName() == "Splash")
+            && (app->exitEnabled())){
 
             app->window()->exit();
         } else if (app == nullptr){ // If app is uninitialised, exit

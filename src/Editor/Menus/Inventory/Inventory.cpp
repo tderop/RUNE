@@ -201,6 +201,8 @@ void Rune::MenuBuilder::Inventory(EditorMenu* menu){
     Rune::Inventory::ShowPage(menu, inventoryItems, *currentPage, *ellipses);
     Timer::end();
 
+    Logger::Importantf("Time taken to show page %d: %.4fs", Timer::get()/std::pow(10.0, 9.0));
+
     // Helpers
     auto nextPage = [menu, inventoryItems, currentPage, maxPage, ellipses](bool noFocus=false){
         if (maxPage == 0){

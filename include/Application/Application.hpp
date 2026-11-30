@@ -6,6 +6,7 @@
 namespace Rune{
     class Application{
         private:
+            bool _exitEnabled = false;
             Aether::Window* _window;
             Aether::Overlay* _fadeOverlay;
 
@@ -25,6 +26,12 @@ namespace Rune{
 
         public:
             Application(bool* initSuccess, bool fadeScreens = false);
+
+            /** @brief Check whether the app can be exited or not */
+            bool exitEnabled();
+
+            /** @brief Set whether the app can be exited or not */
+            void setExitEnabled(bool l);
 
             /**
              * @brief Set the current application

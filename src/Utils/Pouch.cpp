@@ -1,4 +1,5 @@
 #include <Editor/Menus/Inventory/Pouch.hpp>
+#include <Utils/Timer.hpp>
 
 namespace Rune {
     namespace Inventory {
@@ -86,6 +87,7 @@ namespace Rune {
             return this->items_;
         }
 
+
         PouchItems Pouch::getItemsByCategory(Category category, size_t slots){
             PouchItems filteredPouch;
 
@@ -117,6 +119,7 @@ namespace Rune {
                 if (it != this->items_.end()){
                     nextEmpty = *it;
                 }
+
 
                 return nextEmpty;
             };
