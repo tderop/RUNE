@@ -30,6 +30,7 @@ const unsigned int TOP_SEPARATOR_Y = 90;
 const unsigned int BOTTOM_SEPARATOR_Y = 647;
 const unsigned int MAX_SEPARATOR_X = 1250;
 const unsigned int MIN_SEPARATOR_X = 30;
+const unsigned int MAX_BACKUPS_COUNT = 50;
 
 const int TEXT_X_OFFSET = 6;
 const int TEXT_Y_OFFSET = 12;
