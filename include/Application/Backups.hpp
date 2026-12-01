@@ -1,0 +1,30 @@
+#include <switch.h>
+#include <filesystem>
+#include <ctime>
+
+namespace Rune{
+    class Backups {
+        public:
+            /**
+             * @brief Initialise the backups subsystem
+             */
+            static void Init();
+
+            /**
+             * @brief Store a backup
+             * @note This registers the backup in the backups db and writes it to disk
+             * @note The oldest backup is deleted if MAX_BACKUPS is exceeded
+             * @param path The backup path to register
+             * @param time The `tm` of the backup
+             */
+            static Result Store(const std::filesystem::path& path, tm time);
+
+            /**
+             * @brief Get a timestamp from a backup filename
+             * @note Returns 0 on failure
+             * @param name The filename of the backup
+             * @return time_t timestamp
+             */
+            static time_t GetTimestampFromFilename(const std::string& name);
+    };
+} // namespace Rune

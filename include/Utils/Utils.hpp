@@ -75,3 +75,11 @@ void toLower(std::string& s);
  * @return Whether the path is a valid save slot directory or not
  */
 bool isPathSaveSlot(const std::filesystem::path& path);
+
+/**
+ * @brief Calculate the SHA256 hash of a file's contents
+ * @note Returns an empty string if failed
+ * @param path The file to hash
+ * @return The SHA256 hex hash
+ */
+std::string calculateFileHash(const std::filesystem::path& path);

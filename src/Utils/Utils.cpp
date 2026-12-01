@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <fstream>
+#include <filesystem>
 
 Result getUserID(AccountUid* out){
     // get the uid of the preselected user
@@ -218,4 +220,49 @@ bool isPathSaveSlot(const std::filesystem::path& path){
 
     // Must have valid name and game data to be a valid slot
     return (isValidName && hasGameData);
+}
+
+std::string calculateFileHash(const std::filesystem::path& path){
+    std::ifstream file(path);
+
+    if (!file.is_open()){
+        file.close();
+        return ""; // Failed to open the backup database
+    }
+
+    Sha256Context ctx;
+    sha256ContextCreate(&ctx);
+
+    char buf[8192];
+    size_t read = 0;
+    
+    // Iterate through and hash contents
+    while (file){
+        file.read(buf, sizeof(buf));
+        read = static_cast<size_t>(file.gcount());
+
+        if (read > 0){
+            sha256ContextUpdate(&ctx, buf, read);
+        }
+    }
+
+    // Somehow not reached the end of the file or something else has accessed this file
+    if (!file.eof()){
+        file.close();
+        return "";
+    }
+
+    file.close();
+
+    uint8_t rawHash[SHA256_HASH_SIZE]{};
+    sha256ContextGetHash(&ctx, rawHash);
+
+    std::stringstream digest;
+    digest << std::hex << std::setfill('0');
+
+    for (size_t i = 0; i < SHA256_HASH_SIZE; ++i){
+        digest << std::setw(2) << static_cast<uint32_t>(rawHash[i]);
+    }
+
+    return digest.str();
 }

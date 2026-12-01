@@ -114,7 +114,7 @@ void Rune::MenuBuilder::AllEntries(EditorMenu* menu){
     });
 
     auto viewingEntries = std::make_shared<std::vector<size_t>>();
-    menu->screen()->onButtonPress(Aether::Button::ZR, [menu, currentPage, pageCount, maxPage, filter](){
+    menu->screen()->onButtonPress(NEXT_PAGE, [menu, currentPage, pageCount, maxPage, filter](){
         if (*maxPage == 0){
             return;
         }
@@ -129,7 +129,7 @@ void Rune::MenuBuilder::AllEntries(EditorMenu* menu){
         showPage(menu, pageCount, *currentPage, filter);
     });
 
-    menu->screen()->onButtonPress(Aether::Button::ZL, [menu, currentPage, pageCount, maxPage, filter](){
+    menu->screen()->onButtonPress(PREV_PAGE, [menu, currentPage, pageCount, maxPage, filter](){
         if (*maxPage == 0){
             return;
         }
@@ -153,6 +153,10 @@ void Rune::MenuBuilder::AllEntries(EditorMenu* menu){
         // Remove and stub out search control
         menu->controlBar()->removeControl(SEARCH_BUTTON);
         menu->screen()->onButtonPress(SEARCH_BUTTON, [](){});
+
+        // Stub out ZL/ZR controls
+        menu->screen()->onButtonPress(NEXT_PAGE, [](){});
+        menu->screen()->onButtonPress(PREV_PAGE, [](){});
     });
 
     showPage(menu, pageCount, 0, filter);
