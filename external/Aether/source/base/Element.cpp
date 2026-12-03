@@ -142,8 +142,9 @@ namespace Aether {
         this->parent_ = p;
     }
 
-    void Element::addElement(Element * e) {
+    Element * Element::addElement(Element * e) {
         this->addElementAt(e, this->children.size());
+        return this;
     }
 
     void Element::addElementAt(Element * e, size_t i) {

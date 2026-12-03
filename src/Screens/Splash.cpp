@@ -10,6 +10,7 @@
 #include <Application/Application.hpp>
 #include <Application/Romfs.hpp>
 #include <Application/Audio.hpp>
+#include <Application/Backups.hpp>
 
 #include <Editor/Menus/Inventory.hpp>
 
@@ -77,6 +78,14 @@ void SplashScreen::loadRune(void* _self){
         self->_status="Initialising metadata...";
     }
     Rune::JsonData::Init();
+
+
+    // Initialise backups subsystem
+    {
+        std::lock_guard<std::mutex> lock(self->_statusMutex);
+        self->_status="Initialising backups...";
+    }
+    Rune::Backups::Init();
 
     // Step 0: Load metadata
     Result rc = Rune::Save::LoadMetadata(runeMetadata);

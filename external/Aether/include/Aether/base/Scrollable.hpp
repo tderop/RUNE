@@ -164,7 +164,7 @@ namespace Aether {
              *
              * @param e element to add
              */
-            void addElement(Element * e);
+            Element * addElement(Element * e);
 
             /**
              * @brief Adds an element to the scrollable object after the specified element.

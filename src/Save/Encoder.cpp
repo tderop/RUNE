@@ -9,11 +9,9 @@
 #include <Utils/Logger.hpp>
 #include <Config.hpp>
 
+#include <Application/Backups.hpp>
 #include <switch.h>
 
-/**
- * oh boy
- */
 void Rune::Save::Encode(Rune::Save::RawFile* out, Rune::Save::File* saveFile, std::function<void(size_t cur, size_t max)> onProgress){
     // MOVE HEADER AND PATH
     out->path   = saveFile->path;
@@ -334,6 +332,9 @@ Result Rune::Save::CompileTo(RawFile* rawSaveFile, const std::string &outputPath
 
         // Logger::Write("[Rune::Save::CompileTo] - Backup moved! Removing original file...");
         // std::filesystem::remove(outputPath);
+
+        // Register the backup
+        Rune::Backups::Store(destPath, *localTime);
     }
 
     // Step 2: Build a new save file

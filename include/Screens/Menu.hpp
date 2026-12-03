@@ -6,6 +6,7 @@
 #include <Aether/Aether.hpp>
 #include <Utils/Trove.hpp>
 #include <Application/Application.hpp>
+#include <Save/Save.hpp>
 
 class MenuScreen : public Aether::Screen{
 private:
@@ -13,6 +14,7 @@ private:
     Aether::List* saveSlotScroll = nullptr;
     Aether::Rectangle* fadeRect = nullptr;
     Trove* trove = nullptr;
+    Rune::Save::Slot selectedSlot;
     // std::vector<Aether::Element*> myElements;
 
 public:

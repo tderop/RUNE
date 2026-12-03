@@ -11,6 +11,11 @@ namespace Rune{
             static void Init();
 
             /**
+             * @brief Save current state of BackupData to backups.json
+             */
+            static Result Save();
+
+            /**
              * @brief Store a backup
              * @note This registers the backup in the backups db and writes it to disk
              * @note The oldest backup is deleted if MAX_BACKUPS is exceeded

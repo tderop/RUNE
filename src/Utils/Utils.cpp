@@ -223,6 +223,11 @@ bool isPathSaveSlot(const std::filesystem::path& path){
 }
 
 std::string calculateFileHash(const std::filesystem::path& path){
+    if (!std::filesystem::exists(path)){
+        return "";
+    }
+
+    Logger::Importantf("Preparing to hash '%s'", path.string().c_str());
     std::ifstream file(path);
 
     if (!file.is_open()){
@@ -264,5 +269,6 @@ std::string calculateFileHash(const std::filesystem::path& path){
         digest << std::setw(2) << static_cast<uint32_t>(rawHash[i]);
     }
 
+    Logger::Importantf("Hashed '%s' successfully!", path.string().c_str());
     return digest.str();
 }

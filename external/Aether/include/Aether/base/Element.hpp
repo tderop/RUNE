@@ -246,7 +246,7 @@ namespace Aether {
              *
              * @param e element to add
              */
-            virtual void addElement(Element * e);
+            virtual Element * addElement(Element * e);
 
             /**
              * @brief Attempt to delete given child element

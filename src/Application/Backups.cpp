@@ -44,9 +44,9 @@ namespace Rune {
         Json backupJson = Json::parse(backupDB, nullptr, 
             false, true);
 
-        bool empty;
-        if ((empty = backupJson.is_discarded())){ // File is empty
-            Logger::Importantf("Failed to parse '%s'! Treating as empty.", 
+        bool empty = backupJson.is_discarded();
+        if (empty){ // File is empty
+            Logger::Importantf("Failed to parse '%s'! Empty?", 
                 BACKUP_DB_PATH.c_str());
 
             // Register empty backup JSON
@@ -61,17 +61,24 @@ namespace Rune {
                 // Get the u64 timestamp
                 time_t timestamp = Backups::GetTimestampFromFilename(entry.path().filename()); // IMPLEMENT
 
-                if (timestamp == 0){ continue; } // bad input
+                if (timestamp == 0){ 
+                    Logger::Important("Timestamp is zero. Ignoring.");
+                    continue; 
+                } // bad input
 
                 // Convert it to a tm struct
                 tm timeinfo;
                 tm* timeptr = localtime(&timestamp);
 
-                if (timeptr == nullptr){ continue; } // bad input
+                if (timeptr == nullptr){ 
+                    Logger::Importantf("Timestamp is bad. Ignoring.");
+                    continue; 
+                } // bad input
                 timeinfo = *timeptr;
 
                 // Store it in the backups db
-                Backups::Store(entry.path(), timeinfo);
+                Result storeErr = Backups::Store(entry.path(), timeinfo);
+                if (R_FAILED(storeErr)){ Logger::Importantf("Failed to register backup '%s'! - %08X", entry.path().string().c_str(), storeErr); }
             }
         } else {
             // Register the parsed JSON for access elsewhere
@@ -85,7 +92,8 @@ namespace Rune {
         std::string prefix;
         std::stringstream namestream(name);
 
-        // discard prefix
+        // discard prefix(es)
+        std::getline(namestream, prefix, '_');
         std::getline(namestream, prefix, '_');
 
         tm tm = {};
@@ -105,7 +113,32 @@ namespace Rune {
         return out;
     }
 
+    Result Backups::Save(){
+        // Get BackupData json
+        Json* backupJson = nullptr;
+        JsonData::GetJsonById(backupJson, JSON_ID);
+        if (backupJson == nullptr){ return LibnxError_NotFound; }
+
+        // Open backup db file
+        if (!std::filesystem::exists(BACKUP_DB_PATH)){ return LibnxError_NotFound; }
+        std::ofstream backupDB(BACKUP_DB_PATH);
+
+        // Write json to file
+        if (!backupDB.is_open()){ return LibnxError_IoError; }
+        backupDB << backupJson->dump(4);
+
+        // Close file and save changes
+        if (backupDB.fail()){ return LibnxError_IoError; }
+        backupDB.close();
+
+        // Return success
+        return 0;
+    }
+
     Result Backups::Store(const std::filesystem::path& path, tm time){
+        Logger::Importantf("[Backups::Store] - Storing %s", 
+            path.string().c_str());
+
         // Parse the filename
         std::string tok;
         std::stringstream ss(path.filename().string());
@@ -130,69 +163,84 @@ namespace Rune {
 
         // Hash file
         std::string fileHash = calculateFileHash(path);
-        if (fileHash.empty()){
-            return LibnxError_IoError;
-        }
+        if (fileHash.empty()){ return LibnxError_IoError; }
 
         // Get timestamp
         time_t timestamp = Backups::GetTimestampFromFilename(path.filename().string());
         if (timestamp == 0){ return LibnxError_BadInput; } // unfortunate if you made a backup on january 1st 1970 at midnight :(
+        Logger::Importantf("Timestamp for '%s' is %lu", 
+            path.string().c_str(), timestamp);
 
         // Add to database
         Json* backupJson = nullptr;
         JsonData::GetJsonById(backupJson, JSON_ID);
-        if (backupJson == nullptr){ return LibnxError_NotFound; } // JSON not found for JSON_ID, cannot register new object
-
-        // Remove oldest entries if over limit
-        size_t toDelete = (backupJson->size() - 1) - MAX_BACKUPS;
-        for (size_t d = 0; d < toDelete; ++d){
-            time_t oldestTimestamp = 0;
-            size_t oldestIdx = 0;
-            size_t currentIdx = 0;
-
-            for (const auto& entry : *backupJson){
-                if (oldestTimestamp == 0){ // initialise first value of oldest timestamp
-                    oldestTimestamp = entry.at("time").get<long>();
-                    continue;
-                }
-
-                // Compare my value with oldest value and set if older
-                time_t timeComp = entry.at("time").get<long>();
-                oldestIdx = (timeComp < oldestTimestamp) ? currentIdx : oldestIdx;
-                oldestTimestamp = (timeComp < oldestTimestamp) ? timeComp : oldestTimestamp;
-                
-                // inc
-                currentIdx++;
-            }
-
-            // Get the oldest entry from idx
-            Json oldestEntry = backupJson->at(oldestIdx);
-
-            // Get the filename and resolve the path
-            std::string filename = oldestEntry.at("name").get<std::string>();
-            std::filesystem::path backupPath = BACKUP_PATH+filename;
-
-            // Delete if exists and hash matches
-            if (std::filesystem::exists(backupPath) && 
-                (calculateFileHash(backupPath)
-                    == oldestEntry.at("checksum")
-                       .get<std::string>())){
-
-                std::filesystem::remove(backupPath);
-            }
-
-            // Remove this backup's entry from the json
-            backupJson->erase(backupJson->begin() + oldestIdx);
-        }
+        if (backupJson == nullptr){
+            return LibnxError_NotFound; 
+        } // JSON not found for JSON_ID, cannot register new object
 
         // Build new JSON object
         Json data = {
-            { "name", path.filename().string() }, // str
             { "checksum", fileHash }, // str
             { "time", timestamp } // time_t (long)
         };
 
+        // Add it to the backup data json
+        (*backupJson)[path.string()] = data;
+        size_t totalEntries = backupJson->size();
+
+        // Remove oldest entries if over limit
+        Logger::Importantf("Total entires: %u", totalEntries);
+        if (totalEntries >= MAX_BACKUPS){
+            size_t toDelete = (totalEntries) - MAX_BACKUPS;
+            size_t deleted = 0;
+
+            Logger::Importantf("Entries to delete: %u", toDelete);
+            for (size_t d = 0; d < toDelete; ++d){
+                time_t oldestTimestamp = 0;
+                std::string oldestPath;
+
+                for (const auto& [backupPath, entry] : backupJson->items()){
+                    if (oldestTimestamp == 0){ // initialise first value of oldest timestamp
+                        oldestTimestamp = entry.at("time").get<long>();
+                        continue;
+                    }
+
+                    // Compare my value with oldest value and set if older
+                    time_t timeComp = entry.at("time").get<long>();
+                    oldestPath = (timeComp < oldestTimestamp) ? backupPath : oldestPath;
+                    oldestTimestamp = (timeComp < oldestTimestamp) ? timeComp : oldestTimestamp;
+                }
+
+                // Do not look for an empty key
+                if (oldestPath.empty()){ break; }
+
+                // Get the oldest entry from key
+                Json oldestEntry = backupJson->at(oldestPath);
+
+                // Delete if exists and hash matches
+                if (std::filesystem::exists(oldestPath) && 
+                    (calculateFileHash(oldestPath)
+                        == oldestEntry.at("checksum")
+                        .get<std::string>())){
+
+                    // Delete the file
+                    std::filesystem::remove(oldestPath);
+                }
+
+                // Remove it from backup json whether it exists or not
+                backupJson->erase(oldestPath);
+                deleted++;
+            }
+
+            Logger::Importantf("Deleted %u entries.", deleted);
+        }
+
         // Save changes
+        Result saveErr = Backups::Save();
+        if (R_FAILED(saveErr)){ 
+            Logger::Importantf("Failed to save backup '%s': %08X", path.c_str(), saveErr);
+            return saveErr; 
+        }
 
         // Return success
         return 0;

@@ -6,8 +6,9 @@ namespace Aether {
 
     }
 
-    void Container::addElement(Element * e) {
+    Element * Container::addElement(Element * e) {
         this->addElementAt(e, this->children.size());
+        return this;
     }
 
     void Container::addElementAt(Element * e, size_t i) {

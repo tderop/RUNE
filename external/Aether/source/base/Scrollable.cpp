@@ -184,8 +184,9 @@ namespace Aether {
         }
     }
 
-    void Scrollable::addElement(Element * e) {
+    Element * Scrollable::addElement(Element * e) {
         this->addElementAt(e, this->children.size());
+        return this;
     }
 
     void Scrollable::addElementAt(Element * e, size_t i) {

@@ -1,0 +1,22 @@
+#include <Aether/Aether.hpp>
+#include <Save/Save.hpp>
+#include <Application/Application.hpp>
+
+class RestoreScreen : public Aether::Screen {
+    private:
+        Rune::Save::Slot _restoring;
+        Rune::Application* _app = nullptr;
+
+    public:
+        RestoreScreen(Rune::Application* app);
+
+        /**
+         * @brief Prepare the RestoreScreen to restore a backup into a save slot
+         * @param slot The save slot to overwrite with a backup if one is selected
+         */
+        void restoreSlot(Rune::Save::Slot slot);
+
+        void buildScreen();
+        void onLoad() override;
+        void onUnload() override;
+};

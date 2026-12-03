@@ -42,7 +42,7 @@ namespace Aether {
              */
             void setInactive();
 
-            void addElement(Element * e);
+            Element * addElement(Element * e);
             bool handleEvent(InputEvent * e);
             bool removeElement(Element * e);
             void removeAllElements();

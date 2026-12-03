@@ -9,6 +9,7 @@
 #include <Screens/Menu.hpp>
 #include <Screens/Editor.hpp>
 #include <Screens/Splash.hpp>
+#include <Screens/Restore.hpp>
 
 #include <Utils/Logger.hpp>
 #include <Config.hpp>
@@ -68,6 +69,7 @@ namespace Rune{
         SplashScreen* splashScreen = new SplashScreen(this);
         MenuScreen* menuScreen = new MenuScreen(this);
         EditorScreen* editorScreen = new EditorScreen(this);
+        RestoreScreen* restoreScreen = new RestoreScreen(this);
 
         Logger::Write("[Rune::Application] - Screens initialised.");
 
@@ -81,6 +83,9 @@ namespace Rune{
         editorScreen->buildScreen();
         Logger::Write("[Rune::Application] - Built EditorScreen.");
 
+        restoreScreen->buildScreen();
+        Logger::Write("[Rune::Application] - Build RestoreScreen.");
+
         this->screens = {
             {
                 "Splash",
@@ -93,6 +98,10 @@ namespace Rune{
             {
                 "Editor",
                 editorScreen
+            },
+            {
+                "Restore",
+                restoreScreen
             }
         };
 

@@ -8,12 +8,14 @@
 #include <Utils/Logger.hpp>
 
 #include <Screens/Editor.hpp>
+#include <Screens/Restore.hpp>
 #include <Utils/Trove.hpp>
 
 #include <Application/Application.hpp>
 #include <Application/Audio.hpp>
 
-int SAVE_ICON_SIZE = 16; // 16x16 pixels for image icons (star, hard mode)
+#define BACKUPS_KEY Aether::Button::X
+#define SAVE_ICON_SIZE 16 // 16x16 pixels for image icons (star, hard mode)
 
 /**
  * @brief The Menu constructor
@@ -188,6 +190,12 @@ void MenuScreen::showSaveSelect(){
                 this->app->showScreen("Editor");
             }
         );
+
+        slotButton->onHighlight([this, saveSlot](bool h){
+            if (h){
+                this->selectedSlot = saveSlot;
+            }
+        });
 
 
         if (firstButton == nullptr){
@@ -384,7 +392,6 @@ void MenuScreen::showSaveSelect(){
             
             // yes this logic is very cursed for a normal grid/list layout but I'm not adding more
             // than two icons and I will stand with this to the end
-
             slotButton->addElement(masterModeIcon);
         }
 
@@ -472,8 +479,20 @@ void MenuScreen::buildScreen(){
 
     // make the control bar
     Aether::ControlBar* controlBar = new Aether::ControlBar();
-        controlBar->addControl(Aether::Button::PLUS, "Exit");
+    controlBar->addControl(Aether::Button::PLUS, "Exit");
     controlBar->addControl(Aether::Button::A, "Select");
+    controlBar->addControl(BACKUPS_KEY, "Restore");
+
+    // Currently there is a bug with selecting a save and opening the restore menu simultaneously
+    // FIX IT
+    this->onButtonPress(BACKUPS_KEY, [this](){
+        if (!this->selectedSlot.path.empty()){
+            static_cast<RestoreScreen*>(this->app->getScreen("Restore"))
+                ->restoreSlot(this->selectedSlot);
+            this->app->showScreen("Restore");
+        }
+    });
+
     controlBar->setEnabledColour(TEXT_COLOUR);
     controlBar->setDisabledColour(MUTED_TEXT_COLOR);
 
