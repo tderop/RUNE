@@ -9,6 +9,7 @@ class RestoreScreen : public Aether::Screen {
         Rune::Application* _app = nullptr;
         Trove* _trove = nullptr;
         Aether::List* _backupList = nullptr;
+        Aether::MessageBox* _confirmBox = nullptr;
 
     public:
         RestoreScreen(Rune::Application* app);

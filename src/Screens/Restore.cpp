@@ -3,6 +3,9 @@
 #include <Config.hpp>
 #include <Json/Json.hpp>
 #include <Application/Backups.hpp>
+#include <Application/Audio.hpp>
+
+#include <fstream>
 
 #define SEPARATOR_WIDTH MAX_SEPARATOR_X - MIN_SEPARATOR_X
 #define SEPARATOR_HEIGHT 1
@@ -127,8 +130,88 @@ void RestoreScreen::restoreSlot(Rune::Save::Slot slot) {
         time_t timestamp = Rune::Backups::GetTimestampFromFilename(path.filename());
         std::string timeFormat = formatUnixTimestamp(timestamp);
         
-        Aether::ListButton* backupBtn = new Aether::ListButton("Backup "+std::to_string(backupCount)+": "+timeFormat, [](){
+        Aether::ListButton* backupBtn = new Aether::ListButton("Backup "+std::to_string(backupCount)+": "+timeFormat, [this, path](){
+            Rune::Audio::playSound("select");
+            this->_confirmBox->setString("Overwrite this save with the selected backup?");
 
+            this->_app->window()->addOverlay(this->_confirmBox);
+            this->_confirmBox->leftButton()->onPress([this](){
+                Rune::Audio::playSound("cancel");
+                this->_confirmBox->close();
+            });
+
+            this->_confirmBox->rightButton()->onPress([this, path](){
+                Rune::Audio::playSound("decide");
+                this->_confirmBox->close();
+                Aether::MessageBox* loadingBox = this->_app->showLoading("Restoring Backup...");
+                
+                Aether::MessageBox* doneMessage = new Aether::MessageBox("Backup restored!");
+                doneMessage->setBodySize(770, 320);
+                doneMessage->setRectangleColour(BACKGROUND_COLOUR);
+                doneMessage->setTextColour(TEXT_COLOUR);
+                doneMessage->setLineColour(Aether::Colour{0, 0, 0, 0});
+
+                doneMessage->addTopButton("OK", [this, doneMessage](){
+                    Rune::Audio::playSound("select");
+                    this->_app->window()->removeOverlay(doneMessage);   
+                });
+
+                doneMessage->onCursorMove([](){
+                    Rune::Audio::playSound("cursor");
+                });
+
+                // open the backup and the output
+                std::ifstream backup(path, std::ios::binary);
+                if (!backup.is_open()){
+                    // failed to open backup
+                    doneMessage->setString("Failed to open backup path.");
+                    this->_app->window()->addOverlay(doneMessage);
+                    Rune::Audio::playSound("fail");
+
+                    return;
+                }
+
+                std::ofstream save(this->_restoring.gameDataPath, std::ios::binary);
+                if (!save.is_open()){
+                    // failed to open save
+                    doneMessage->setString("Failed to open save output path.");
+                    this->_app->window()->addOverlay(doneMessage);
+                    Rune::Audio::playSound("fail");
+
+                    return;
+                }
+
+                // overwrite existing save with backup
+                save << backup.rdbuf();
+                save.flush();
+
+                if (!save || save.bad()){
+                    // failed to overwrite save with backup
+                    doneMessage->setString("Failed to overwrite save file with backup.");
+                    this->_app->window()->addOverlay(doneMessage);
+                    Rune::Audio::playSound("fail");
+
+                    return;
+                }
+
+                save.close();
+                backup.close();
+
+                // commit changes
+                Result commitErr = fsdevCommitDevice("save");
+                if (R_FAILED(commitErr)){
+                    // failed to commit changes
+                    doneMessage->setString("Failed to commit changes to save:/");
+                    this->_app->window()->addOverlay(doneMessage);
+                    Rune::Audio::playSound("fail");
+
+                    return;
+                }
+
+                loadingBox->close();
+                this->_app->window()->addOverlay(doneMessage);
+                Rune::Audio::playSound("confirm");
+            });
         });
         backupBtn->setLineColour(LIGHT_SEPARATOR_COLOUR);
 
@@ -188,6 +271,24 @@ void RestoreScreen::buildScreen(){
             Aether::Padding::FitScrollbar);
     backupList->setScrollBarColour(LIGHT_SEPARATOR_COLOUR);
     this->_backupList = backupList;
+
+    backupList->onCursorMove([](){
+        Rune::Audio::playSound("cursor");
+    });
+
+    Aether::MessageBox* confirmBox = new Aether::MessageBox("Confirmation Message");
+    confirmBox->setBodySize(770, 320);
+    confirmBox->addLeftButton("No", [](){});
+    confirmBox->addRightButton("Yes", [](){});
+
+    confirmBox->setLineColour(LIGHT_SEPARATOR_COLOUR);
+    confirmBox->setRectangleColour(BACKGROUND_COLOUR);
+    confirmBox->setTextColour(TEXT_COLOUR);
+    this->_confirmBox = confirmBox;
+
+    _confirmBox->onCursorMove([](){
+        Rune::Audio::playSound("cursor");
+    });
 
     // Add all elements using new chain syntax
     this->addElement(background)
