@@ -133,6 +133,7 @@ The versions listed above are confirmed to work with RUNE, however this list is 
 - <a href="https://www.flaticon.com/free-icons/swap" title="swap icons">Swap icons created by bqlqn - Flaticon</a>
 - <a href="https://www.flaticon.com/free-icons/excellence" title="Excellence icons">Excellence icons created by meaicon - Flaticon</a>
 - <a href="https://www.flaticon.com/free-icons/reset" title="reset icons">Reset icons created by Rahul Kaklotar - Flaticon</a>
+- <a href="https://www.flaticon.com/free-icons/restore" title="restore icons">Restore icons created by Corner Pixel - Flaticon</a>
 
 ## Use of AI (Artificial Intelligence)
 **RUNE was generated entirely, 100%, by HI**. <br><sup>human intelligence :)</sup><br><br>

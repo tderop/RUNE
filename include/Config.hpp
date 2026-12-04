@@ -51,6 +51,7 @@ const std::unordered_map<std::string, std::string> ASSET_PATHS = {
     {"swap",     "romfs:/img/swap.png"},
     {"bin",      "romfs:/img/bin.png"},
     {"reset", "romfs:/img/reset.png"},
+    {"restore", "romfs:/img/restore.png"},
 
     {"staminawheel_1", "romfs:/img/wheel_1.png"},
     {"staminawheel_2", "romfs:/img/wheel_2.png"},

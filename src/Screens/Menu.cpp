@@ -132,7 +132,7 @@ void MenuScreen::showSaveSelect(){
     for (size_t i = 1; i < bundles.size(); i++){
         Logger::Write("[Menu] - Moving bundle");
         SortedSaveBundle bundle = std::move(bundles.at(i));
-        int j = (int)i - 1;
+        int j = static_cast<int>(i) - 1;
 
         // Shift all slots with timestamps less than bundles.at(j).timestamp to the right
         Logger::Write("[Menu] = Shifting slots");

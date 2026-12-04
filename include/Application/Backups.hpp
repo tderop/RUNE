@@ -16,6 +16,12 @@ namespace Rune{
             static Result Save();
 
             /**
+             * @brief Ensure the state of backups.json is valid
+             * @note This is quite a demanding method, especially with a high max backup count
+             */
+            static Result Validate();
+
+            /**
              * @brief Store a backup
              * @note This registers the backup in the backups db and writes it to disk
              * @note The oldest backup is deleted if MAX_BACKUPS is exceeded

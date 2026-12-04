@@ -1,11 +1,14 @@
 #include <Aether/Aether.hpp>
 #include <Save/Save.hpp>
 #include <Application/Application.hpp>
+#include <Utils/Trove.hpp>
 
 class RestoreScreen : public Aether::Screen {
     private:
         Rune::Save::Slot _restoring;
         Rune::Application* _app = nullptr;
+        Trove* _trove = nullptr;
+        Aether::List* _backupList = nullptr;
 
     public:
         RestoreScreen(Rune::Application* app);
