@@ -180,6 +180,8 @@ namespace Rune{
             // fade out the screen
             Aether::Rectangle* fadeOutRect = nullptr;
             if (this->_currentScreen != nullptr && this->_fadeScreens){ // only fade out if there is a current screen
+                this->_currentScreen->setTransitioning(true);
+
                 fadeOutRect = new Aether::Rectangle(0, 0, WINDOW_RESOLUTION_X, WINDOW_RESOLUTION_Y, 0);
                 fadeOutRect->setColour(Aether::Colour{0, 0, 0, 0});
                 Logger::Write("[Rune::Application] - Current screen is not null. Fading out screen.");
@@ -211,6 +213,8 @@ namespace Rune{
 
             // show new screen
             Logger::Write("[Rune::Application] - Showing new screen.");
+            
+            screen->setTransitioning(false);
             this->_window->showScreen(screen);
             this->_currentScreen = screen;
             this->_currentScreenName = screenName;

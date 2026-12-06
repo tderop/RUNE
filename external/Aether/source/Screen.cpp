@@ -6,6 +6,7 @@
 namespace Aether {
     Screen::Screen() : Container(0, 0, 1280, 720) {
         // Init all handlers to nullptr to indicate none set
+        // ??????????
         for (int i = Button::A; i < Button::SR_RIGHT; i++) {
             this->onButtonPressFuncs[static_cast<Button>(i)] = nullptr;
             this->onButtonReleaseFuncs[static_cast<Button>(i)] = nullptr;
@@ -20,6 +21,14 @@ namespace Aether {
 
     }
 
+    void Screen::setTransitioning(bool state){
+        this->transitioning_=state;
+    }
+
+    bool Screen::transitioning(){
+        return this->transitioning_;
+    }
+
     void Screen::onButtonPress(Button k, std::function<void()> f) {
         this->onButtonPressFuncs[k] = f;
     }
@@ -29,6 +38,8 @@ namespace Aether {
     }
 
     bool Screen::handleEvent(InputEvent * e) {
+        if (this->transitioning_){ return true; }
+
         // Check for handlers and execute if there is one
         if (e->type() == EventType::ButtonPressed) {
             if (this->onButtonPressFuncs[e->button()] != nullptr) {

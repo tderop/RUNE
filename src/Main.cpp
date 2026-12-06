@@ -55,7 +55,8 @@ void exitApplet(InputSystem& inputService, InputState state){
         if (app != nullptr && app->window() != nullptr 
             && (app->currentScreenName() == "Menu" || app->currentScreenName() == "Splash")
             && (app->exitEnabled())){
-
+            
+            app->getScreen(app->currentScreenName())->setTransitioning(true);
             app->window()->exit();
         } else if (app == nullptr){ // If app is uninitialised, exit
             exitQueued = true;

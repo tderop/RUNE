@@ -17,11 +17,25 @@ namespace Aether {
             /** @brief Mappings for button releases to handlers */
             std::unordered_map<Button, std::function<void()> > onButtonReleaseFuncs;
 
+            /** @brief Whether the screen is currently transitioning out or not */
+            bool transitioning_=false;
+
         public:
             /**
              * @brief Constructs a new (empty) Screen object.
              */
             Screen();
+
+            /**
+             * @brief Set the transitioning state of the screen
+             * @param state The new state
+             */
+            void setTransitioning(bool state);
+
+            /**
+             * @brief Get the transitioning state of the screen
+             */
+            bool transitioning();
 
             /**
              * @brief Invoked once when the screen is requested to be 'shown'.
