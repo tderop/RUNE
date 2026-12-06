@@ -156,6 +156,9 @@ void MenuScreen::showSaveSelect(){
         Aether::ListButton* slotButton = new Aether::ListButton(
             "",
             [saveSlot, this]() mutable{   
+                this->processingSlot = true;
+                this->onButtonPress(BACKUPS_KEY, [](){}); // Guard 3
+
                 Logger::Write("[MENU] - Save slot "+std::to_string(saveSlot.index)+" was selected.");
                 // New logic: give save SLOT to editor instead of save file, so the editor can access caption.sav
                 // and some other stuff too, not exclusively game_data.sav
@@ -483,16 +486,6 @@ void MenuScreen::buildScreen(){
     controlBar->addControl(Aether::Button::A, "Select");
     controlBar->addControl(BACKUPS_KEY, "Restore");
 
-    // Currently there is a bug with selecting a save and opening the restore menu simultaneously
-    // FIX IT
-    this->onButtonPress(BACKUPS_KEY, [this](){
-        if (!this->selectedSlot.path.empty()){
-            static_cast<RestoreScreen*>(this->app->getScreen("Restore"))
-                ->restoreSlot(this->selectedSlot);
-            this->app->showScreen("Restore");
-        }
-    });
-
     controlBar->setEnabledColour(TEXT_COLOUR);
     controlBar->setDisabledColour(MUTED_TEXT_COLOR);
 
@@ -584,6 +577,18 @@ void MenuScreen::buildScreen(){
 }
 
 void MenuScreen::onLoad(){
+    this->processingSlot = false; // Guard 1
+    this->onButtonPress(BACKUPS_KEY, [this](){
+        if (!this->selectedSlot.path.empty() && !processingSlot){
+            static_cast<RestoreScreen*>(this->app->getScreen("Restore"))
+                ->restoreSlot(this->selectedSlot);
+
+            if (this->app->currentScreenName() == "Menu"){ // Guard 2 (I do not know how to fix this all I did was make the timing harder)
+                this->app->showScreen("Restore");
+            }
+        }
+    });
+
     this->showSaveSelect();
 }
 

@@ -15,6 +15,7 @@ private:
     Aether::Rectangle* fadeRect = nullptr;
     Trove* trove = nullptr;
     Rune::Save::Slot selectedSlot;
+    bool processingSlot = false;
     // std::vector<Aether::Element*> myElements;
 
 public:
