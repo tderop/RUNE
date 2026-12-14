@@ -7,7 +7,7 @@ namespace Aether {
     Screen::Screen() : Container(0, 0, 1280, 720) {
         // Init all handlers to nullptr to indicate none set
         // ??????????
-        for (int i = Button::A; i < Button::SR_RIGHT; i++) {
+        for (int i = Button::A; i < Button::SR_RIGHT; ++i) {
             this->onButtonPressFuncs[static_cast<Button>(i)] = nullptr;
             this->onButtonReleaseFuncs[static_cast<Button>(i)] = nullptr;
         }

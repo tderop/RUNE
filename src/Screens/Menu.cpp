@@ -155,10 +155,7 @@ void MenuScreen::showSaveSelect(){
         // create a new list button
         Aether::ListButton* slotButton = new Aether::ListButton(
             "",
-            [saveSlot, this]() mutable{   
-                this->processingSlot = true;
-                this->onButtonPress(BACKUPS_KEY, [](){}); // Guard 3
-
+            [saveSlot, this]() mutable{
                 Logger::Write("[MENU] - Save slot "+std::to_string(saveSlot.index)+" was selected.");
                 // New logic: give save SLOT to editor instead of save file, so the editor can access caption.sav
                 // and some other stuff too, not exclusively game_data.sav
@@ -190,7 +187,9 @@ void MenuScreen::showSaveSelect(){
                 loadingMsg->close();
 
                 // SHOW editor
-                this->app->showScreen("Editor");
+                if (this->app->currentScreenName() == "Menu"){
+                    this->app->showScreen("Editor");
+                }
             }
         );
 
@@ -524,16 +523,6 @@ void MenuScreen::buildScreen(){
         titleIcon->x()+titleIcon->textureWidth()+12
     );
 
-    // make the caption
-    Aether::Text* captionText = new Aether::Text(
-        640,
-        74,
-        "Breath of the Wild Save Editor for Nintendo Switch",
-        12
-    );
-    captionText->setX(captionText->x()-captionText->w()/2);
-    captionText->setColour(MUTED_TEXT_COLOR);
-
     // scrollable for showing save slot entries
     Aether::List* scrollable = new Aether::List(
         WINDOW_RESOLUTION_X/2,
@@ -557,10 +546,6 @@ void MenuScreen::buildScreen(){
     scrollable->setCatchup(11);
     scrollable->setScrollBarColour(SEPARATOR_COLOUR);
     scrollable->setShowScrollBar(true);
-
-    // NEXT SESSION: FIND OUT HOW TO MAKE LISTS SCROLL WITH CONTROLLER NAVIGATION
-    // check NXTM source
-    // stupid bug
     scrollable->setWrapAround(true);
 
     // show all elements (in z-index order)
@@ -568,26 +553,23 @@ void MenuScreen::buildScreen(){
     this->addElement(controlBar);
     this->addElement(screenTitle);
     this->addElement(titleIcon);
-    // this->addElement(captionText);
     this->addElement(topSeparator);
     this->addElement(bottomSeparator);
-    
     this->addElement(scrollable);
+
     this->setFocused(scrollable);
 }
 
 void MenuScreen::onLoad(){
-    this->processingSlot = false; // Guard 1
+    // When X is pressed on a backup, prepare the restore screen, then show it 
     this->onButtonPress(BACKUPS_KEY, [this](){
-        if (!this->selectedSlot.path.empty() && !processingSlot){
-            static_cast<RestoreScreen*>(this->app->getScreen("Restore"))
-                ->restoreSlot(this->selectedSlot);
-
-            if (this->app->currentScreenName() == "Menu"){ // Guard 2 (I do not know how to fix this all I did was make the timing harder)
-                this->app->showScreen("Restore");
-            }
+            auto restoreScreen = static_cast<RestoreScreen*>(
+                this->app->getScreen("Restore"));
+            
+            this->app->showScreen("Restore");
+            restoreScreen->restoreSlot(this->selectedSlot);
         }
-    });
+    );
 
     this->showSaveSelect();
 }

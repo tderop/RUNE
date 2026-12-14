@@ -8,8 +8,10 @@ class RestoreScreen : public Aether::Screen {
         Rune::Save::Slot _restoring;
         Rune::Application* _app = nullptr;
         Trove* _trove = nullptr;
+        Trove* _loadingTrove = nullptr;
         Aether::List* _backupList = nullptr;
         Aether::MessageBox* _confirmBox = nullptr;
+        Aether::Text* _loadingText = nullptr;
 
     public:
         RestoreScreen(Rune::Application* app);

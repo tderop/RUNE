@@ -10,9 +10,12 @@
 #define SEPARATOR_WIDTH MAX_SEPARATOR_X - MIN_SEPARATOR_X
 #define SEPARATOR_HEIGHT 1
 
-RestoreScreen::RestoreScreen(Rune::Application* app) : _app(app), _trove(new Trove()) {}
+RestoreScreen::RestoreScreen(Rune::Application* app) : _app(app), _trove(new Trove()), _loadingTrove(new Trove()) {}
 
 void RestoreScreen::restoreSlot(Rune::Save::Slot slot) {
+    // delete loading text
+    this->_loadingTrove->clear();
+
     this->_restoring = slot;
 
     Aether::Text* overwritingText = new Aether::Text(MIN_SEPARATOR_X+12, TOP_SEPARATOR_Y+16, "Overwriting:", 20);
@@ -93,7 +96,7 @@ void RestoreScreen::restoreSlot(Rune::Save::Slot slot) {
 
     if (isMasterMode){
         int offsetX = (completeStar == nullptr) ? 0 : completeStar->textureWidth() + 12;
-        Aether::Image* masterMode = new Aether::Image(timeText->right() + 12 + offsetX, timeText->y(),
+        Aether::Image* masterMode = new Aether::Image(timeText->right() + 24 + offsetX, timeText->y(),
             ASSET_PATHS.at("triforce"), Aether::Render::Wait);
         masterMode->setScaleDimensions(timeText->fontSize(), timeText->fontSize());
         masterMode->renderAsync();
@@ -305,9 +308,18 @@ void RestoreScreen::buildScreen(){
 }
 
 void RestoreScreen::onLoad(){
-
+    auto loadingText = new Aether::Text(
+            0, 0, "Please wait...", 32);
+    loadingText->setColour(MUTED_TEXT_COLOR);
+    loadingText->centreAtXY(
+        WINDOW_RESOLUTION_X/2,
+        TOP_SEPARATOR_Y+((BOTTOM_SEPARATOR_Y-TOP_SEPARATOR_Y)/2));
+    
+    this->addElement(loadingText);
+    this->_loadingTrove->addElement(loadingText);
 }
 
 void RestoreScreen::onUnload(){
     this->_trove->clear();
+    this->_loadingTrove->clear();
 }

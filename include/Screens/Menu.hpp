@@ -1,7 +1,6 @@
 #pragma once
 
 #include <switch.h>
-#include <vector>
 
 #include <Aether/Aether.hpp>
 #include <Utils/Trove.hpp>
@@ -15,14 +14,11 @@ private:
     Aether::Rectangle* fadeRect = nullptr;
     Trove* trove = nullptr;
     Rune::Save::Slot selectedSlot;
-    bool processingSlot = false;
-    // std::vector<Aether::Element*> myElements;
 
 public:
     // standard Aether class methods
     void onLoad() override;
     void onUnload() override;
-    // void update(unsigned int deltaTime) override;
 
     MenuScreen(Rune::Application* app);
     ~MenuScreen();
